@@ -31,7 +31,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nav{display:flex;justify-content:space-between;align-items:center;font-weight:700}
 .nav a{color:#fff;text-decoration:none;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);padding:8px 16px;border-radius:99px;backdrop-filter:blur(8px);font-weight:500;font-size:.92rem}
 .hero-in{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center;padding-top:56px}
-.hero h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.15;margin:0 0 14px;font-weight:800}
+.hero h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.15;margin:0 0 26px;font-weight:800}
 .hero p{margin:0 0 24px;max-width:480px;color:#dbe9ff;font-size:1.05rem}
 .cta{display:inline-block;background:#fff;color:var(--blue);font-weight:700;text-decoration:none;padding:13px 26px;border-radius:99px;box-shadow:0 8px 24px rgba(0,30,90,.25);transition:transform .2s}
 .cta:hover{transform:translateY(-2px)}
@@ -42,7 +42,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .now .t{margin-top:12px;font-size:.9rem;color:var(--blue);font-weight:500}
 
 /* stats */
-.stats{max-width:1080px;margin:-52px auto 0;position:relative;padding:0 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.stats{max-width:1080px;margin:-52px auto 0;position:relative;padding:0 20px;display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 .stat{padding:18px 20px}
 .stat b{display:block;font-size:2rem;color:var(--blue);line-height:1.1}
 .stat span{color:var(--mute);font-size:.92rem}
@@ -110,11 +110,10 @@ footer{text-align:center;color:var(--mute);font-size:.9rem;padding:48px 20px}
 
 <header class="hero">
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
-  <div class="nav"><span>Lịch làm việc</span><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="pill" id="pill" role="status">Đang tải…</span><a href="#lich">Xem lịch</a></div></div>
+  <div class="nav"><span></span><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="pill" id="pill" role="status">Đang tải…</span><a href="#lich">Xem lịch</a></div></div>
   <div class="hero-in">
     <div>
       <h1>Lịch làm việc của Nguyễn Sơn Tùng</h1>
-      <p>Những ngày đi làm và nội dung công việc của Nguyễn Sơn Tùng, mọi người cùng xem và chỉnh sửa, mọi thay đổi được lưu tự động.</p>
       <a class="cta" href="#lich">Xem lịch làm việc</a>
     </div>
     <div class="glass now" aria-live="polite">
@@ -129,7 +128,6 @@ footer{text-align:center;color:var(--mute);font-size:.9rem;padding:48px 20px}
 <section class="stats" aria-label="Thống kê">
   <div class="glass stat"><b id="s1">0</b><span id="l1"></span></div>
   <div class="glass stat d2"><b id="s2">0</b><span id="l2"></span></div>
-  <div class="glass stat d3"><b id="s3">0</b><span>Việc đã hoàn thành trong tháng</span></div>
 </section>
 
 <main class="planner" id="lich">
@@ -221,14 +219,13 @@ function hero(){
 function stats(){
   const m=view.getFullYear()+"-"+String(view.getMonth()+1).padStart(2,"0")+"-";
   const y=view.getFullYear()+"-";
-  let wm=0,wy=0,dn=0;
+  let wm=0,wy=0;
   for(const k in data){
     if(k.startsWith(y)&&data[k].work)wy++;
-    if(k.startsWith(m)){if(data[k].work)wm++;dn+=data[k].tasks.filter(t=>t.done).length}
+    if(k.startsWith(m)&&data[k].work)wm++;
   }
   $("s1").textContent=wm;$("l1").textContent="Ngày đi làm trong tháng "+(view.getMonth()+1);
   $("s2").textContent=wy;$("l2").textContent="Ngày đi làm trong năm "+view.getFullYear();
-  $("s3").textContent=dn;
 }
 function cal(){
   $("title").textContent="Tháng "+(view.getMonth()+1)+", "+view.getFullYear();
