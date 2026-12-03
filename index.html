@@ -114,7 +114,7 @@ footer{text-align:center;color:var(--mute);font-size:.9rem;padding:48px 20px}
   <div class="hero-in">
     <div>
       <h1>Lịch làm việc của Nguyễn Sơn Tùng</h1>
-      <p>Những ngày đi làm và nội dung công việc của Nguyễn Sơn Tùng, mọi thay đổi được lưu tự động ngay trên trình duyệt của bạn.</p>
+      <p>Những ngày đi làm và nội dung công việc của Nguyễn Sơn Tùng, mọi người cùng xem và chỉnh sửa, mọi thay đổi được lưu tự động.</p>
       <a class="cta" href="#lich">Xem lịch làm việc</a>
     </div>
     <div class="glass now" aria-live="polite">
@@ -163,25 +163,39 @@ footer{text-align:center;color:var(--mute);font-size:.9rem;padding:48px 20px}
   </section>
 </main>
 
-<footer>Lịch làm việc dành cho Nguyễn Sơn Tùng. Dữ liệu được lưu tự động trên trình duyệt của bạn.</footer>
+<footer>Lịch làm việc dành cho Nguyễn Sơn Tùng. Mọi người cùng xem và chỉnh sửa. Dữ liệu được lưu tự động.</footer>
 
-<script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {getFirestore,collection,doc,setDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== Cấu hình Firebase ===== */
+const firebaseConfig={
+  apiKey:"AIzaSyBx_MtFCTwrAb-Iufp5Ak_wcmZY0xVg5NQ",
+  authDomain:"webcuatunggg.firebaseapp.com",
+  projectId:"webcuatunggg",
+  storageBucket:"webcuatunggg.firebasestorage.app",
+  messagingSenderId:"1012726991588",
+  appId:"1:1012726991588:web:e1e94bfb5f3f922475baf1"
+};
+/* ========================================================================= */
+
 const WD=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"];
 const HEAD=["T2","T3","T4","T5","T6","T7","CN"];
 const $=id=>document.getElementById(id);
-const KEY="lich-lam-viec-st";
-const SEED=["2026-11-03","2026-11-04","2026-11-05","2026-11-06","2026-11-10","2026-11-11","2026-11-12","2026-11-13","2026-11-18","2026-11-19"];
-let data={},canEdit=true,db=null,loadT=null;
+let data={},canEdit=true,fdb=null;
+const configured=!/PASTE_/.test(firebaseConfig.apiKey);
 const pill=t=>{$("pill").textContent=t};
 const norm=x=>({work:!!(x&&x.work),tasks:Array.isArray(x&&x.tasks)?x.tasks:[]});
-try{
-  const raw=localStorage.getItem(KEY);
-  if(raw){const o=JSON.parse(raw)||{};for(const k in o)data[k]=norm(o[k])}
-  else SEED.forEach(k=>{data[k]={work:true,tasks:[]}});
-}catch(e){}
-function save(){
-  try{localStorage.setItem(KEY,JSON.stringify(data));pill("Đã lưu tự động")}
-  catch(e){pill("Không lưu được, hãy bật lưu trữ cho trình duyệt")}
+async function save(){
+  if(!fdb)return;
+  const k=key(sel),r=data[k];
+  pill("Đang lưu…");
+  try{
+    const ref=doc(fdb,"days",k);
+    if(r)await setDoc(ref,{work:!!r.work,tasks:r.tasks});else await deleteDoc(ref);
+    pill("Đã lưu tự động");
+  }catch(e){pill("Không lưu được, hãy kiểm tra quy tắc Firestore")}
 }
 function lock(){pill("Tự động lưu: bật")}
 const key=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
@@ -262,7 +276,21 @@ $("prev").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);cal
 $("next").onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);cal();stats()};
 $("yr").onchange=e=>{view=new Date(+e.target.value,view.getMonth(),1);cal();stats()};
 $("today").onclick=()=>{sel=new Date(T.getFullYear(),T.getMonth(),T.getDate());view=new Date(sel.getFullYear(),sel.getMonth(),1);render()};
-fillYears();render();lock();
+fillYears();render();
+if(!configured){pill("Chưa cấu hình Firebase")}
+else{
+  try{
+    fdb=getFirestore(initializeApp(firebaseConfig));
+    pill("Đang tải dữ liệu…");
+    const t=setTimeout(()=>pill("Chưa tải được dữ liệu mới nhất"),10000);
+    onSnapshot(collection(fdb,"days"),sn=>{
+      clearTimeout(t);
+      data={};sn.forEach(d=>{data[d.id]=norm(d.data())});
+      if(/Đang tải|Chưa tải|Không tải/.test($("pill").textContent))lock();
+      render();
+    },()=>{clearTimeout(t);pill("Không tải được dữ liệu")});
+  }catch(e){pill("Lỗi kết nối Firebase")}
+}
 </script>
 </body>
 </html>
